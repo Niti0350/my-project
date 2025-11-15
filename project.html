@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Budget & Nutrition Optimizer</title>
+    <style>
+        /* --- General Styling --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* --- Main Container --- */
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+
+        /* --- Form Styling --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        input[type="number"] {
+            padding: 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 100%;
+            box-sizing: border-box; /* Important for padding */
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        button {
+            grid-column: 1 / -1;
+            padding: 15px;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* --- Results Section --- */
+        #results {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .result-item {
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-item h2 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #3498db;
+        }
+
+        .health-score-gauge {
+            width: 100%;
+            height: 30px;
+            background-color: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        #health-score-bar {
+            height: 100%;
+            width: 0%; /* Will be set by JS */
+            border-radius: 15px;
+            transition: width 0.5s ease-in-out, background-color 0.5s ease-in-out;
+        }
+
+        /* Tips Styling */
+        .tip {
+            background-color: #e8f4fd;
+            border-left: 5px solid #3498db;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 0 8px 8px 0;
+            font-size: 15px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🍱 Food Optimizer</h1>
+        <p class="subtitle">Analyze your weekly eating habits to improve your health and budget.</p>
+
+        <form id="foodForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="homeMeals">🏠 Home-cooked Meals / Week</label>
+                    <input type="number" id="homeMeals" value="7" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="vegMeals">🥗 Veg Restaurant Meals / Week</label>
+                    <input type="number" id="vegMeals" value="4" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="nonVegMeals">🍗 Non-Veg Restaurant Meals / Week</label>
+                    <input type="number" id="nonVegMeals" value="3" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="junkMeals">🍕 Junk Food Meals / Week</label>
+                    <input type="number" id="junkMeals" value="4" min="0" required>
+                </div>
+                <div class="form-group full-width">
+                    <label for="avgSpend">💰 Average Spend per Outside Meal (₹)</label>
+                    <input type="number" id="avgSpend" value="150" min="0" required>
+                </div>
+                <button type="submit">Analyze My Habits</button>
+            </div>
+        </form>
+
+        <div id="results" class="hidden">
+            <div class="result-item">
+                <h2>Projected Monthly Spend</h2>
+                <span class="result-value" id="monthlySpend">₹0</span>
+            </div>
+
+            <div class="result-item">
+                <h2>Health Score</h2>
+                <span class="result-value" id="healthScore">0 / 10</span>
+                <div class="health-score-gauge">
+                    <div id="health-score-bar"></div>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <h2>💡 Personalized Tips</h2>
+                <div id="tipsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('foodForm').addEventListener('submit', function(event) {
+            // Prevent the form from reloading the page
+            event.preventDefault();
+
+            // --- 1. GET USER INPUTS ---
+            const homeMeals = parseInt(document.getElementById('homeMeals').value) || 0;
+            const vegMeals = parseInt(document.getElementById('vegMeals').value) || 0;
+            const nonVegMeals = parseInt(document.getElementById('nonVegMeals').value) || 0;
+            const junkMeals = parseInt(document.getElementById('junkMeals').value) || 0;
+            const avgSpend = parseFloat(document.getElementById('avgSpend').value) || 0;
+
+            // --- 2. PERFORM CALCULATIONS ---
+
+            // A. Calculate Monthly Spend
+            const mealsOutside = vegMeals + nonVegMeals + junkMeals;
+            const monthlySpend = mealsOutside * avgSpend * 4.33; // 4.33 weeks in an average month
+
+            // B. Calculate Health Score
+            const totalMeals = homeMeals + vegMeals + nonVegMeals + junkMeals;
+            let healthScore = 0;
+            if (totalMeals > 0) {
+                const weights = { home: 10, veg: 5, nonVeg: 2, junk: -5 };
+                
+                const rawScore = (homeMeals * weights.home) + 
+                                 (vegMeals * weights.veg) + 
+                                 (nonVegMeals * weights.nonVeg) + 
+                                 (junkMeals * weights.junk);
+
+                // Normalize the score to a 1-10 scale
+                const minPossibleScore = totalMeals * weights.junk; // Worst case
+                const maxPossibleScore = totalMeals * weights.home; // Best case
+                
+                if (maxPossibleScore === minPossibleScore) {
+                     healthScore = 5; // Handle case where all meals are of one type
+                } else {
+                     healthScore = 1 + 9 * ((rawScore - minPossibleScore) / (maxPossibleScore - minPossibleScore));
+                }
+            }
+            healthScore = Math.max(1, Math.min(10, healthScore)); // Clamp score between 1 and 10
+
+            // C. Generate Personalized Tips
+            const tips = [];
+            const costOfHomeMeal = 70; // Assumed cost for a home-cooked meal
+            
+            // Rule 1: High spender, low health
+            if (monthlySpend > 6000 && healthScore < 5) {
+                const savings = (avgSpend - costOfHomeMeal) * 2 * 4.33;
+                tips.push(`By swapping 2 junk meals with home-cooked ones weekly, you could save over ₹${Math.round(savings)} a month and boost your health!`);
+            }
+            
+            // Rule 2: Junk food dominance
+            if (junkMeals > 0 && (junkMeals / totalMeals) > 0.25) {
+                tips.push(`More than 25% of your meals are junk food. Replacing even one junk meal a week with a veggie meal can increase your energy levels.`);
+            }
+
+            // Rule 3: The all-outer
+            if (homeMeals === 0 && totalMeals > 0) {
+                const potentialSavings = (avgSpend - costOfHomeMeal) * 7 * 4.33; // If they cook 1 meal/day
+                tips.push(`You're eating out for every meal! Cooking just one meal a day at home could potentially save you up to ₹${Math.round(potentialSavings)} a month.`);
+            }
+
+            // Rule 4: Good balance
+            if (healthScore > 7.5 && monthlySpend < 5000) {
+                tips.push(`Great job! You have a healthy and budget-friendly balance in your diet. Keep it up!`);
+            }
+            
+            // Default Tip
+            if (tips.length === 0) {
+                const savings = (avgSpend - costOfHomeMeal) * 1 * 4.33;
+                tips.push(`Cooking one extra meal at home each week could save you around ₹${Math.round(savings)} monthly.`);
+            }
+
+
+            // --- 3. DISPLAY RESULTS ---
+            const resultsDiv = document.getElementById('results');
+            
+            // Update Spend
+            document.getElementById('monthlySpend').textContent = `₹${monthlySpend.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+
+            // Update Health Score and Gauge
+            document.getElementById('healthScore').textContent = `${healthScore.toFixed(1)} / 10`;
+            const scoreBar = document.getElementById('health-score-bar');
+            scoreBar.style.width = `${healthScore * 10}%`;
+
+            if (healthScore < 4) {
+                scoreBar.style.backgroundColor = '#e74c3c'; // Red
+            } else if (healthScore < 7) {
+                scoreBar.style.backgroundColor = '#f1c40f'; // Yellow
+            } else {
+                scoreBar.style.backgroundColor = '#2ecc71'; // Green
+            }
+
+            // Update Tips
+            const tipsContainer = document.getElementById('tipsContainer');
+            tipsContainer.innerHTML = ''; // Clear previous tips
+            tips.forEach(tipText => {
+                const tipElement = document.createElement('div');
+                tipElement.className = 'tip';
+                tipElement.textContent = tipText;
+                tipsContainer.appendChild(tipElement);
+            });
+            
+            // Show the results section
+            resultsDiv.classList.remove('hidden');
+        });
+    </script>
+
+</body>
+</html>
